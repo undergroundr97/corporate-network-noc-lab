@@ -1,0 +1,231 @@
+config system interface
+    edit "port1"
+        set vdom "root"
+        set ip 10.0.0.2 255.255.255.252
+        set allowaccess ping https ssh
+        set type physical
+        set snmp-index 1
+    next
+    edit "port2"
+        set vdom "root"
+        set ip 10.0.123.3 255.255.255.248
+        set allowaccess ping snmp
+        set type physical
+        set alias "HQ_TO_OUTSIDE"
+        set device-identification enable
+        set lldp-transmission enable
+        set role lan
+        set snmp-index 2
+    next
+    edit "naf.root"
+        set vdom "root"
+        set type tunnel
+        set src-check disable
+        set snmp-index 5
+    next
+    edit "l2t.root"
+        set vdom "root"
+        set type tunnel
+        set snmp-index 6
+    next
+    edit "ssl.root"
+        set vdom "root"
+        set type tunnel
+        set alias "Agentless VPN interface"
+        set snmp-index 7
+    next
+    edit "default-mesh"
+        set vdom "root"
+        set type vap-switch
+        set role lan
+        set snmp-index 4
+    next
+    edit "HQ-TO-BR"
+        set vdom "root"
+        set type tunnel
+        set snmp-index 3
+        set interface "port1"
+    next
+end
+
+config router static
+    edit 1
+        set gateway 10.0.0.1
+        set device "port1"
+    next
+    edit 2
+        set dst 172.16.0.0 255.255.0.0
+        set device "port2"
+    next
+    edit 3
+        set dst 192.168.100.0 255.255.255.0
+        set device "HQ-TO-BR"
+    next
+end
+
+config firewall address
+    edit "EMS_ALL_UNKNOWN_CLIENTS"
+        set uuid 50f3688a-f616-51f1-8e32-272e4ce06cba
+        set type dynamic
+        set sub-type ems-tag
+    next
+    edit "EMS_ALL_UNMANAGEABLE_CLIENTS"
+        set uuid 50f36ede-f616-51f1-1962-37878a878fee
+        set type dynamic
+        set sub-type ems-tag
+    next
+    edit "none"
+        set uuid 50e19934-f616-51f1-5858-c823e08d069b
+        set subnet 0.0.0.0 255.255.255.255
+    next
+    edit "login.microsoftonline.com"
+        set uuid 50e1a06e-f616-51f1-4c6f-8c9dd7e26b29
+        set type fqdn
+        set fqdn "login.microsoftonline.com"
+    next
+    edit "login.microsoft.com"
+        set uuid 50e1a794-f616-51f1-3fac-51c71483f0cb
+        set type fqdn
+        set fqdn "login.microsoft.com"
+    next
+    edit "login.windows.net"
+        set uuid 50e1aaf0-f616-51f1-5390-e8774cb8cad9
+        set type fqdn
+        set fqdn "login.windows.net"
+    next
+    edit "gmail.com"
+        set uuid 50e1ae06-f616-51f1-16cc-c01be2de4211
+        set type fqdn
+        set fqdn "gmail.com"
+    next
+    edit "wildcard.google.com"
+        set uuid 50e1b0c2-f616-51f1-c358-f54ce4d8b141
+        set type fqdn
+        set fqdn "*.google.com"
+    next
+    edit "wildcard.dropbox.com"
+        set uuid 50e1b374-f616-51f1-5618-474ac6792fa6
+        set type fqdn
+        set fqdn "*.dropbox.com"
+    next
+    edit "all"
+        set uuid 50e8c434-f616-51f1-428c-32fe0a679ceb
+    next
+    edit "FIREWALL_AUTH_PORTAL_ADDRESS"
+        set uuid 50e8c574-f616-51f1-01e5-8520b7f86ed7
+    next
+    edit "FABRIC_DEVICE"
+        set uuid 50e8c650-f616-51f1-b047-832c7281af2b
+        set comment "IPv4 addresses of Fabric Devices."
+    next
+    edit "SSLVPN_TUNNEL_ADDR1"
+        set uuid 50efc1bc-f616-51f1-e261-973aeec38f5f
+        set type iprange
+        set start-ip 10.212.134.200
+        set end-ip 10.212.134.210
+    next
+    edit "port2 address"
+        set uuid 7d721320-f625-51f1-8734-67798e95cdc6
+        set type interface-subnet
+        set subnet 10.0.123.0 255.255.255.248
+        set interface "port2"
+    next
+    edit "HQ-LAN"
+        set uuid 47193d8c-f632-51f1-f726-52b7208bad96
+        set subnet 172.16.0.0 255.255.0.0
+    next
+    edit "BR-LAN"
+        set uuid 471ae510-f632-51f1-fd55-befff4c399fa
+        set subnet 192.168.100.0 255.255.255.0
+    next
+end
+
+config firewall policy
+    edit 1
+        set name "HQ_TO_OUTSIDE"
+        set uuid a002ba02-f625-51f1-3260-77fe3a022b4e
+        set srcintf "port2"
+        set dstintf "port1"
+        set action accept
+        set srcaddr "all"
+        set dstaddr "all"
+        set schedule "always"
+        set service "ALL"
+        set nat enable
+    next
+    edit 2
+        set name "HQ-to-BR-out"
+        set uuid 51be0b78-f632-51f1-df7a-b1d6ebbd82ee
+        set srcintf "port2"
+        set dstintf "HQ-TO-BR"
+        set action accept
+        set srcaddr "HQ-LAN"
+        set dstaddr "BR-LAN"
+        set schedule "always"
+        set service "ALL"
+        set logtraffic all
+    next
+    edit 3
+        set name "HQ-to-BR-in"
+        set uuid 51c4bfae-f632-51f1-dd89-cc9386426021
+        set srcintf "HQ-TO-BR"
+        set dstintf "port2"
+        set action accept
+        set srcaddr "BR-LAN"
+        set dstaddr "HQ-LAN"
+        set schedule "always"
+        set service "ALL"
+        set logtraffic all
+    next
+end
+
+config vpn ipsec phase1-interface
+    edit "HQ-TO-BR"
+        set interface "port1"
+        set ike-version 2
+        set peertype any
+        set net-device disable
+        set proposal des-sha256
+        set dhgrp 14
+        set transport udp
+        set remote-gw 10.0.0.6
+        set psksecret <REDACTED>
+    next
+end
+
+config vpn ipsec phase2-interface
+    edit "HQ-TO-BR"
+        set phase1name "HQ-TO-BR"
+        set proposal des-sha256
+        set dhgrp 14
+        set auto-negotiate enable
+        set src-subnet 172.16.0.0 255.255.0.0
+        set dst-subnet 192.168.100.0 255.255.255.0
+    next
+end
+
+config system snmp community
+    edit 1
+        set name "<REDACTED>"
+        config hosts
+            edit 1
+                set ip 172.16.40.40 255.255.255.255
+            next
+        end
+    next
+end
+
+config system ntp
+    set ntpsync enable
+    set type custom
+    config ntpserver
+        edit 1
+            set server "172.16.40.40"
+        next
+    end
+end
+
+config log syslogd setting
+    set status enable
+    set server "172.16.40.40"
+end

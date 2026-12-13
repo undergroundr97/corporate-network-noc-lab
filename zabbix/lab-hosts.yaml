@@ -1,0 +1,160 @@
+zabbix_export:
+  version: '7.0'
+  host_groups:
+    - uuid: 12ac33fe762f4ecf8fcc9d859d08702e
+      name: Lab/HQ
+    - uuid: bd8a89c6f86d4fb6816cd82d1dcced0a
+      name: Lab/Filial
+  hosts:
+    - host: HQ-BR1
+      name: HQ-BR1
+      monitored_by: PROXY
+      proxy:
+        name: proxy-hq
+      templates:
+        - name: 'Cisco IOS by SNMP'
+      groups:
+        - name: Lab/HQ
+      interfaces:
+        - type: SNMP
+          ip: 172.16.40.252
+          port: '161'
+          details:
+            community: '{$SNMP_COMMUNITY}'
+          interface_ref: if1
+      macros:
+        - macro: '{$SNMP_COMMUNITY}'
+          value: "<SNMP_COMMUNITY>"
+    - host: HQ-BR2
+      name: HQ-BR2
+      monitored_by: PROXY
+      proxy:
+        name: proxy-hq
+      templates:
+        - name: 'Cisco IOS by SNMP'
+      groups:
+        - name: Lab/HQ
+      interfaces:
+        - type: SNMP
+          ip: 172.16.40.253
+          port: '161'
+          details:
+            community: '{$SNMP_COMMUNITY}'
+          interface_ref: if1
+      macros:
+        - macro: '{$SNMP_COMMUNITY}'
+          value: "<SNMP_COMMUNITY>"
+    - host: DSW1
+      name: DSW1
+      monitored_by: PROXY
+      proxy:
+        name: proxy-hq
+      templates:
+        - name: 'Cisco IOS by SNMP'
+      groups:
+        - name: Lab/HQ
+      interfaces:
+        - type: SNMP
+          ip: 172.16.40.11
+          port: '161'
+          details:
+            community: '{$SNMP_COMMUNITY}'
+          interface_ref: if1
+      macros:
+        - macro: '{$SNMP_COMMUNITY}'
+          value: "<SNMP_COMMUNITY>"
+    - host: DSW2
+      name: DSW2
+      monitored_by: PROXY
+      proxy:
+        name: proxy-hq
+      templates:
+        - name: 'Cisco IOS by SNMP'
+      groups:
+        - name: Lab/HQ
+      interfaces:
+        - type: SNMP
+          ip: 172.16.40.12
+          port: '161'
+          details:
+            community: '{$SNMP_COMMUNITY}'
+          interface_ref: if1
+      macros:
+        - macro: '{$SNMP_COMMUNITY}'
+          value: "<SNMP_COMMUNITY>"
+    - host: ASW1
+      name: ASW1
+      monitored_by: PROXY
+      proxy:
+        name: proxy-hq
+      templates:
+        - name: 'Cisco IOS by SNMP'
+      groups:
+        - name: Lab/HQ
+      interfaces:
+        - type: SNMP
+          ip: 172.16.40.13
+          port: '161'
+          details:
+            community: '{$SNMP_COMMUNITY}'
+          interface_ref: if1
+      macros:
+        - macro: '{$SNMP_COMMUNITY}'
+          value: "<SNMP_COMMUNITY>"
+    - host: FGT-HQ
+      name: FGT-HQ
+      monitored_by: PROXY
+      proxy:
+        name: proxy-hq
+      templates:
+        - name: 'FortiGate by SNMP'
+      groups:
+        - name: Lab/HQ
+      interfaces:
+        - type: SNMP
+          ip: 10.0.123.3
+          port: '161'
+          details:
+            community: '{$SNMP_COMMUNITY}'
+          interface_ref: if1
+      macros:
+        - macro: '{$SNMP_COMMUNITY}'
+          value: "<SNMP_COMMUNITY>"
+    - host: BR-SW
+      name: BR-SW
+      monitored_by: PROXY
+      proxy:
+        name: proxy-hq
+      templates:
+        - name: 'Cisco IOS by SNMP'
+      groups:
+        - name: Lab/Filial
+      interfaces:
+        - type: SNMP
+          ip: 192.168.100.250
+          port: '161'
+          details:
+            community: '{$SNMP_COMMUNITY}'
+          interface_ref: if1
+      macros:
+        - macro: '{$SNMP_COMMUNITY}'
+          value: "<SNMP_COMMUNITY>"
+    - host: FGT-BR
+      name: FGT-BR
+      monitored_by: PROXY
+      proxy:
+        name: proxy-hq
+      templates:
+        - name: 'FortiGate by SNMP'
+      groups:
+        - name: Lab/Filial
+      interfaces:
+        - type: SNMP
+          ip: 192.168.100.1
+          port: '161'
+          details:
+            community: '{$SNMP_COMMUNITY}'
+          interface_ref: if1
+      macros:
+        - macro: '{$SNMP_COMMUNITY}'
+          value: "<SNMP_COMMUNITY>"

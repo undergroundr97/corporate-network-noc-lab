@@ -1,0 +1,252 @@
+config system interface
+    edit "port1"
+        set vdom "root"
+        set ip 10.0.0.6 255.255.255.252
+        set allowaccess ping https ssh
+        set type physical
+        set snmp-index 1
+    next
+    edit "port2"
+        set vdom "root"
+        set ip 192.168.100.1 255.255.255.0
+        set allowaccess ping snmp
+        set type physical
+        set alias "TO-FILIAL-LAN"
+        set device-identification enable
+        set lldp-transmission enable
+        set role lan
+        set snmp-index 2
+    next
+    edit "port3"
+        set vdom "root"
+        set type physical
+        set snmp-index 3
+    next
+    edit "naf.root"
+        set vdom "root"
+        set type tunnel
+        set src-check disable
+        set snmp-index 5
+    next
+    edit "l2t.root"
+        set vdom "root"
+        set type tunnel
+        set snmp-index 6
+    next
+    edit "ssl.root"
+        set vdom "root"
+        set type tunnel
+        set alias "Agentless VPN interface"
+        set snmp-index 7
+    next
+    edit "fortilink"
+        set vdom "root"
+        set fortilink enable
+        set ip 10.255.1.1 255.255.255.0
+        set allowaccess ping fabric
+        set type aggregate
+        set lldp-reception enable
+        set lldp-transmission enable
+        set snmp-index 9
+    next
+    edit "default-mesh"
+        set vdom "root"
+        set type vap-switch
+        set role lan
+        set snmp-index 4
+    next
+    edit "BR-TO-HQ"
+        set vdom "root"
+        set type tunnel
+        set snmp-index 8
+        set interface "port1"
+    next
+end
+
+config router static
+    edit 1
+        set gateway 10.0.0.5
+        set device "port1"
+    next
+    edit 2
+        set dst 172.16.0.0 255.255.0.0
+        set device "BR-TO-HQ"
+    next
+    edit 3
+        set dst 172.16.0.0 255.255.0.0
+        set distance 254
+        set blackhole enable
+        set vrf 0
+    next
+end
+
+config firewall address
+    edit "EMS_ALL_UNKNOWN_CLIENTS"
+        set uuid 50eb0c4e-f616-51f1-7c0f-02342fd0fc7e
+        set type dynamic
+        set sub-type ems-tag
+    next
+    edit "EMS_ALL_UNMANAGEABLE_CLIENTS"
+        set uuid 50eb12de-f616-51f1-ce6d-7022408bdcac
+        set type dynamic
+        set sub-type ems-tag
+    next
+    edit "none"
+        set uuid 50d8d0e2-f616-51f1-8558-243aeb8d992e
+        set subnet 0.0.0.0 255.255.255.255
+    next
+    edit "login.microsoftonline.com"
+        set uuid 50d8d984-f616-51f1-b878-ade1d7f248a4
+        set type fqdn
+        set fqdn "login.microsoftonline.com"
+    next
+    edit "login.microsoft.com"
+        set uuid 50d8e33e-f616-51f1-fb1a-05dd0f3bd56d
+        set type fqdn
+        set fqdn "login.microsoft.com"
+    next
+    edit "login.windows.net"
+        set uuid 50d8e6f4-f616-51f1-64ed-6151dcceac59
+        set type fqdn
+        set fqdn "login.windows.net"
+    next
+    edit "gmail.com"
+        set uuid 50d8ea1e-f616-51f1-302b-2ee758a49406
+        set type fqdn
+        set fqdn "gmail.com"
+    next
+    edit "wildcard.google.com"
+        set uuid 50d8ece4-f616-51f1-a31c-3918c01c7b36
+        set type fqdn
+        set fqdn "*.google.com"
+    next
+    edit "wildcard.dropbox.com"
+        set uuid 50d8ef96-f616-51f1-4b57-77d7e1436b2e
+        set type fqdn
+        set fqdn "*.dropbox.com"
+    next
+    edit "all"
+        set uuid 50df75d2-f616-51f1-9b9b-4a5caf867e43
+    next
+    edit "FIREWALL_AUTH_PORTAL_ADDRESS"
+        set uuid 50df76ae-f616-51f1-308a-fde21a56c6bd
+    next
+    edit "FABRIC_DEVICE"
+        set uuid 50df7744-f616-51f1-6fc9-e13926844a87
+        set comment "IPv4 addresses of Fabric Devices."
+    next
+    edit "SSLVPN_TUNNEL_ADDR1"
+        set uuid 50e71562-f616-51f1-22a9-839033fb434e
+        set type iprange
+        set start-ip 10.212.134.200
+        set end-ip 10.212.134.210
+    next
+    edit "port2 address"
+        set uuid ef75f3ee-f623-51f1-d30a-b53af218f71f
+        set type interface-subnet
+        set subnet 192.168.100.0 255.255.255.0
+        set interface "port2"
+    next
+    edit "HQ-LAN"
+        set uuid 623ab1f4-f632-51f1-ca7a-1b6b88e04818
+        set subnet 172.16.0.0 255.255.0.0
+    next
+    edit "BR-LAN"
+        set uuid 623cb990-f632-51f1-a1fc-c76ce94cd8fa
+        set subnet 192.168.100.0 255.255.255.0
+    next
+end
+
+config firewall policy
+    edit 1
+        set name "LAN_TO_OUTSIDE"
+        set uuid 1fd03c6a-f625-51f1-f588-25d74aa91deb
+        set srcintf "port2"
+        set dstintf "port1"
+        set action accept
+        set srcaddr "port2 address"
+        set dstaddr "all"
+        set schedule "always"
+        set service "ALL"
+        set nat enable
+    next
+    edit 2
+        set name "BR-to-HQ-out"
+        set uuid 66239542-f632-51f1-4097-b21f6767a6f8
+        set srcintf "port2"
+        set dstintf "BR-TO-HQ"
+        set action accept
+        set srcaddr "BR-LAN"
+        set dstaddr "HQ-LAN"
+        set schedule "always"
+        set service "ALL"
+        set logtraffic all
+    next
+    edit 3
+        set name "BR-to-HQ-in"
+        set uuid 662afe54-f632-51f1-4842-dc43aa5a4a7b
+        set srcintf "BR-TO-HQ"
+        set dstintf "port2"
+        set action accept
+        set srcaddr "HQ-LAN"
+        set dstaddr "BR-LAN"
+        set schedule "always"
+        set service "ALL"
+        set logtraffic all
+    next
+end
+
+config vpn ipsec phase1-interface
+    edit "BR-TO-HQ"
+        set interface "port1"
+        set ike-version 2
+        set peertype any
+        set net-device disable
+        set proposal des-sha256
+        set dhgrp 14
+        set transport udp
+        set remote-gw 10.0.0.2
+        set psksecret <REDACTED>
+    next
+end
+
+config vpn ipsec phase2-interface
+    edit "BR-TO-HQ"
+        set phase1name "BR-TO-HQ"
+        set proposal des-sha256
+        set dhgrp 14
+        set auto-negotiate enable
+        set src-subnet 192.168.100.0 255.255.255.0
+        set dst-subnet 172.16.0.0 255.255.0.0
+    next
+end
+
+config system snmp community
+    edit 1
+        set name "<REDACTED>"
+        config hosts
+            edit 1
+                set ip 172.16.40.40 255.255.255.255
+            next
+        end
+    next
+end
+
+config system ntp
+    set ntpsync enable
+    set type custom
+    config ntpserver
+        edit 1
+            set server "172.16.40.40"
+        next
+    end
+    set source-ip 192.168.100.1
+    set server-mode enable
+    set interface "fortilink"
+end
+
+config log syslogd setting
+    set status enable
+    set server "172.16.40.40"
+    set source-ip "192.168.100.1"
+end

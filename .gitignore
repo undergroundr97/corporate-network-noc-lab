@@ -1,0 +1,18 @@
+# Real secrets used by scripts/sanitize.sh — never commit
+scripts/secrets.local
+scripts/credentials.local
+
+# EVE-NG lab exports: node configs are embedded only encoded (not encrypted)
+*.unl
+*.zip
+
+# Full FortiGate backups (contain encrypted passwords and certificates)
+*.conf.bak
+backups/
+
+# Packet captures may contain cleartext data
+*.pcap
+*.pcapng
+
+# Python cache
+__pycache__/
